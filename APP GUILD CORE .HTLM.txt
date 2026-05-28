@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frigideira do Mal | Cadastro de Core </title>
+    <!-- Tailwind CSS para estilização rápida e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts para tipografia estilo Fantasia/RPG -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para ícones premium -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        wow: {
+                            gold: '#f59e0b',
+                            goldLight: '#fbbf24',
+                            purple: '#8b5cf6',
+                            purpleLight: '#a78bfa',
+                            dark: '#05030a',
+                            card: '#0c0817',
+                            border: '#1f1635',
+                            accent: '#6d28d9',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at center, #180d2b 0%, #030206 100%);
+            min-height: 100vh;
+        }
+        .purple-glow {
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.25);
+        }
+        .gold-glow-focus:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+        }
+        .purple-glow-focus:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+        }
+        /* Cores das Classes de WoW */
+        .color-warrior { color: #C69B6D; }
+        .color-paladin { color: #F48CBA; }
+        .color-hunter { color: #AAD372; }
+        .color-rogue { color: #FFF468; }
+        .color-priest { color: #FFFFFF; }
+        .color-dk { color: #C41E3A; }
+        .color-shaman { color: #0070DE; }
+        .color-mage { color: #3FC7EB; }
+        .color-warlock { color: #8788EE; }
+        .color-monk { color: #00FF98; }
+        .color-druid { color: #FF7C0A; }
+        .color-dh { color: #A330C9; }
+        .color-evoker { color: #33937F; }
+    </style>
+</head>
+<body class="text-gray-200 font-sans antialiased">
+
+    <!-- Toast de Notificação customizado -->
+    <div id="toast" class="fixed top-5 right-5 z-50 transform translate-y-[-100px] opacity-0 transition-all duration-300 px-5 py-3 rounded-xl shadow-2xl flex items-center gap-2"></div>
+
+    <!-- Modal de Confirmação customizado -->
+    <div id="confirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm hidden">
+        <div class="bg-wow-card border border-wow-border p-6 rounded-xl max-w-sm w-full space-y-4 purple-glow">
+            <h3 class="font-cinzel text-lg font-bold text-wow-gold tracking-wide">Confirmar Exclusão</h3>
+            <p class="text-sm text-gray-300">Tem a certeza de que deseja apagar todos os registos guardados? Esta ação não pode ser desfeita.</p>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeConfirmModal(false)" class="bg-wow-border hover:bg-gray-800 text-xs text-white px-4 py-2 rounded transition">Cancelar</button>
+                <button onclick="closeConfirmModal(true)" class="bg-red-800 hover:bg-red-700 text-xs text-white px-4 py-2 rounded transition">Sim, Limpar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Senha Admin -->
+    <div id="adminPasswordModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm hidden">
+        <div class="bg-wow-card border border-wow-border p-6 rounded-xl max-w-sm w-full space-y-4 purple-glow">
+            <h3 class="font-cinzel text-lg font-bold text-wow-gold tracking-wide"><i class="fa-solid fa-lock mr-2"></i> Autenticação Admin</h3>
+            <p class="text-xs text-gray-400">Insira a senha secreta para acessar o painel de gerenciamento.</p>
+            <input type="password" id="adminPasswordInput" class="w-full bg-wow-dark border border-wow-border rounded-lg px-4 py-3 text-white purple-glow-focus" placeholder="Digite a senha...">
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closePasswordModal()" class="bg-wow-border hover:bg-gray-800 text-xs text-white px-4 py-2 rounded transition">Cancelar</button>
+                <button onclick="checkAdminPassword()" class="bg-wow-purple hover:bg-wow-purpleLight text-white px-4 py-2 rounded transition text-xs font-bold">Acessar</button>
+            </div>
+        </div>
+    </div>
+
+    <header class="border-b border-wow-border/50 bg-wow-dark/95 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-fire-burner text-wow-purple text-2xl animate-pulse"></i>
+                <h1 class="font-cinzel text-base md:text-xl font-bold tracking-widest text-wow-gold">FRIGIDEIRA DO MAL <span class="text-wow-purple">| SV</span></h1>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="toggleAdminView()" id="adminBtn" class="text-xs bg-wow-border hover:bg-wow-purple hover:text-white border border-wow-border/80 px-4 py-2 rounded-lg transition duration-200 font-bold uppercase tracking-wider">
+                    <i class="fa-solid fa-lock mr-1.5"></i> Painel Admin
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        
+        <!-- ================= TELA DE BOAS-VINDAS ================= -->
+        <div id="welcomeSection" class="bg-wow-card border border-wow-border rounded-xl p-8 md:p-12 text-center purple-glow space-y-8">
+            <img src="https://well-black-qbukgfajwh.edgeone.app/logo%20guild.jpg" alt="Logo Guilda" class="mx-auto rounded-xl w-48 h-48 object-cover border-4 border-wow-border shadow-2xl" onerror="this.src='https://placehold.co/200x200/1c1c1c/f59e0b?text=Guilda'">
+            <div class="space-y-4">
+                <h1 class="font-cinzel text-4xl md:text-5xl font-bold text-wow-gold">Bem-vindo à Frigideira do Mal</h1>
+                <p class="text-gray-400 max-w-lg mx-auto text-lg">Organize a sua disponibilidade para as nossas raids e garanta o seu lugar na progressão.</p>
+            </div>
+            <button onclick="startRegistration()" class="bg-wow-purple hover:bg-wow-purpleLight text-white font-bold px-10 py-4 rounded-xl text-lg transition duration-200 shadow-[0_0_20px_rgba(139,92,246,0.4)]">
+                Iniciar Cadastro <i class="fa-solid fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+
+        <!-- ================= PAINEL DO JOGADOR (FORMULÁRIO) ================= -->
+        <div id="formSection" class="hidden bg-wow-card border border-wow-border rounded-xl p-6 md:p-8 purple-glow transition-all duration-300">
+            
+            <!-- Barra de Progresso -->
+            <div id="progressContainer" class="mb-8">
+                <div class="flex justify-between text-xs text-gray-400 mb-2 font-mono">
+                    <span id="stepIndicator">Etapa 1 de 2: Seleção de Cores de Interesse</span>
+                    <span id="stepPercent">0%</span>
+                </div>
+                <div class="w-full bg-wow-dark rounded-full h-2.5 overflow-hidden border border-wow-border">
+                    <div id="progressBar" class="bg-gradient-to-r from-wow-purple to-pink-500 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Formulário Geral -->
+            <form id="coreForm" onsubmit="handleFormSubmit(event)" class="space-y-6">
+                
+                <!-- PASSO 1 (PÁGINA SOLO): Seleção de Cores de Interesse -->
+                <div id="step1" class="step-container space-y-6">
+                    <div class="text-left mb-6">
+                        <h3 class="font-cinzel text-xl font-bold text-wow-gold tracking-wide">Selecione os Cores de Interesse</h3>
+                        <p class="text-xs text-gray-400">Escolha de quais cores deseja participar. Pode marcar mais de uma opção.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Core Heroico -->
+                        <label class="flex items-start gap-4 p-5 bg-wow-dark/60 border border-wow-border rounded-xl cursor-pointer hover:border-wow-purple/60 hover:bg-wow-accent/5 transition duration-200">
+                            <input type="checkbox" id="check-heroico" class="mt-1 accent-wow-purple w-5 h-5 rounded">
+                            <div class="space-y-1">
+                                <span class="block font-bold text-base text-white">Core Heroico (Quarta-feira)</span>
+                                <span class="block text-xs text-gray-400">Horário: 20:30 às 22:30.</span>
+                                <span class="block text-xs text-wow-gold"><i class="fa-solid fa-circle-info mr-1"></i> Permite o uso de Alts contanto que estude as mecânicas.</span>
+                            </div>
+                        </label>
+                        
+                        <!-- Core Dark Fryers -->
+                        <label class="flex items-start gap-4 p-5 bg-wow-dark/60 border border-wow-border rounded-xl cursor-pointer hover:border-wow-purple/60 hover:bg-wow-accent/5 transition duration-200">
+                            <input type="checkbox" id="check-darkfryers" class="mt-1 accent-wow-purple w-5 h-5 rounded">
+                            <div class="space-y-1">
+                                <span class="block font-bold text-base text-white">Core Mítico DARK FRYERS (Terça e Quinta)</span>
+                                <span class="block text-xs text-gray-400">Horário: 20:00 às 22:00.</span>
+                                <span class="block text-xs text-purple-400"><i class="fa-solid fa-fire mr-1"></i> Foco total em progressão de nível mítico.</span>
+                            </div>
+                        </label>
+                        
+                        <!-- Core Old Pan -->
+                        <label class="flex items-start gap-4 p-5 bg-wow-dark/60 border border-wow-border rounded-xl cursor-pointer hover:border-wow-purple/60 hover:bg-wow-accent/5 transition duration-200">
+                            <input type="checkbox" id="check-oldpan" class="mt-1 accent-wow-purple w-5 h-5 rounded">
+                            <div class="space-y-1">
+                                <span class="block font-bold text-base text-white">Core Mítico Old Pan (Quarta e Sexta)</span>
+                                <span class="block text-xs text-gray-400">Horário: 22:00 às 00:00.</span>
+                                <span class="block text-xs text-blue-400"><i class="fa-solid fa-moon mr-1"></i> Core focado em fim de noite (Late Night). Alts liberados com nível de equipamento mínimo.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- PASSO 2: Identificação do Personagem -->
+                <div id="step2" class="step-container space-y-6 hidden">
+                    <div class="text-left mb-6">
+                        <h3 class="font-cinzel text-xl font-bold text-wow-gold tracking-wide">Quem é o seu Personagem?</h3>
+                        <p class="text-xs text-gray-400">Insira os dados do seu personagem principal (Main).</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold tracking-wide text-gray-300">Nick do Personagem Principal (Main) *</label>
+                        <input type="text" id="mainNick" class="w-full bg-wow-dark border border-wow-border rounded-lg px-4 py-3 text-white purple-glow-focus transition duration-200" placeholder="Ex: Arthaslol">
+                    </div>
+
+                    <!-- Seletor de Função (Role) -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold tracking-wide text-gray-300">Qual a sua Função (Role) principal? *</label>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div onclick="selectRole('TANK')" id="role-TANK" class="role-card border border-wow-border bg-wow-dark p-4 rounded-xl text-center cursor-pointer hover:border-wow-purple/60 hover:bg-wow-accent/10 transition duration-200">
+                                <i class="fa-solid fa-shield text-blue-400 text-2xl mb-2"></i>
+                                <div class="text-xs font-bold font-mono">TANK</div>
+                            </div>
+                            <div onclick="selectRole('HEALER')" id="role-HEALER" class="role-card border border-wow-border bg-wow-dark p-4 rounded-xl text-center cursor-pointer hover:border-wow-purple/60 hover:bg-wow-accent/10 transition duration-200">
+                                <i class="fa-solid fa-heart-pulse text-green-400 text-2xl mb-2"></i>
+                                <div class="text-xs font-bold font-mono">HEALER</div>
+                            </div>
+                            <div onclick="selectRole('DPS')" id="role-DPS" class="role-card border border-wow-border bg-wow-dark p-4 rounded-xl text-center cursor-pointer hover:border-wow-purple/60 hover:bg-wow-accent/10 transition duration-200">
+                                <i class="fa-solid fa-wand-sparkles text-red-400 text-2xl mb-2"></i>
+                                <div class="text-xs font-bold font-mono">DPS</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="selectedRole">
+                    </div>
+
+                    <!-- Seletor de Classe -->
+                    <div class="space-y-3">
+                        <label class="block text-sm font-semibold tracking-wide text-gray-300">Qual a sua Classe e Especialização (Spec)? *</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+                            <div onclick="selectClass('Guerreiro', 'color-warrior')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-warrior">Guerreiro</div>
+                            <div onclick="selectClass('Paladino', 'color-paladin')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-paladin">Paladino</div>
+                            <div onclick="selectClass('Caçador', 'color-hunter')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-hunter">Caçador</div>
+                            <div onclick="selectClass('Ladino', 'color-rogue')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-rogue">Ladino</div>
+                            <div onclick="selectClass('Sacerdote', 'color-priest')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-priest">Sacerdote</div>
+                            <div onclick="selectClass('Cavaleiro da Morte', 'color-dk')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-dk">C. da Morte</div>
+                            <div onclick="selectClass('Xamã', 'color-shaman')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-shaman">Xamã</div>
+                            <div onclick="selectClass('Mago', 'color-mage')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-mage">Mago</div>
+                            <div onclick="selectClass('Bruxo', 'color-warlock')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-warlock">Bruxo</div>
+                            <div onclick="selectClass('Monge', 'color-monk')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-monk">Monge</div>
+                            <div onclick="selectClass('Druida', 'color-druid')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-druid">Druida</div>
+                            <div onclick="selectClass('Caçador de Demônios', 'color-dh')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-dh">C. Demônios</div>
+                            <div onclick="selectClass('Convocador', 'color-evoker')" class="class-btn border border-wow-border bg-wow-dark/50 p-2 rounded text-center text-xs font-bold cursor-pointer hover:bg-gray-800 transition color-evoker">Convocador</div>
+                        </div>
+                        <input type="hidden" id="selectedClass">
+                        <input type="text" id="classSpec" class="w-full bg-wow-dark border border-wow-border rounded-lg px-4 py-3 text-white purple-glow-focus transition duration-200" placeholder="Digite a Especialização (Ex: Retribuição, Fogo, Fúria)">
+                    </div>
+                </div>
+
+                <!-- PASSO 3: Core Heroico (Condicional) -->
+                <div id="step3" class="step-container space-y-6 hidden">
+                    <div class="text-left mb-6">
+                        <h3 class="font-cinzel text-xl font-bold text-wow-gold tracking-wide">Core Heroico (Quarta)</h3>
+                        <p class="text-xs text-gray-400">Quarta-feira, das 20:30 às 22:30.</p>
+                    </div>
+
+                    <div class="bg-wow-dark/50 border border-wow-border/50 p-4 rounded-lg">
+                        <p class="text-xs leading-relaxed text-gray-300">
+                            <i class="fa-solid fa-circle-info text-wow-gold mr-2"></i>
+                            Pode utilizar o seu <strong>alt</strong> aqui contanto que estude as mecânicas das lutas com antecedência.
+                        </p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="block text-sm font-semibold tracking-wide text-gray-300">Confirmar participação no Core Heroico?</label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div onclick="toggleCoreQuarta(true)" id="opt-quarta-sim" class="border border-wow-border bg-wow-dark p-4 rounded-xl text-center cursor-pointer hover:border-wow-purple transition duration-200">
+                                <i class="fa-solid fa-circle-check text-green-500 text-xl mb-1"></i>
+                                <div class="text-sm font-bold">Sim, vou participar!</div>
+                            </div>
+                            <div onclick="toggleCoreQuarta(false)" id="opt-quarta-nao" class="border border-wow-border bg-wow-dark p-4 rounded-xl text-center cursor-pointer hover:border-wow-purple transition duration-200">
+                                <i class="fa-solid fa-circle-xmark text-red-500 text-xl mb-1"></i>
+                                <div class="text-sm font-bold">Não, mudei de Idea.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="quartaCharContainer" class="space-y-2 hidden border-l-2 border-wow-gold pl-4 transition-all duration-300">
+                        <label class="block text-sm font-semibold tracking-wide text-wow-gold">Qual o nick do personagem que usará neste core de quarta? *</label>
+                        <input type="text" id="quartaChar" class="w-full bg-wow-dark border border-wow-border rounded-lg px-4 py-3 text-white purple-glow-focus transition duration-200" placeholder="Insira o Nick do Alt ou Main">
+                    </div>
+                </div>
+
+                <!-- PASSO 4: Core Mítico DARK FRYERS (Condicional) -->
+                <div id="step4" class="step-container space-y-6 hidden">
+                    <div class="text-left mb-6">
+                        <h3 class="font-cinzel text-xl font-bold text-wow-gold tracking-wide">Core Mítico DARK FRYERS</h3>
+                        <p class="text-xs text-gray-400">Terça e Quinta-feira, das 20:00 às 22:00.</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="block text-sm font-semibold tracking-wide text-gray-300">Confirmar a sua disponibilidade para o Core DARK FRYERS?</label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div onclick="toggleCoreDarkFryers(true)" id="opt-df-sim" class="border border-wow-border bg-wow-dark p-4 rounded-xl text-center cursor-pointer hover:border-wow-purple transition duration-200">
+                                <i class="fa-solid fa-circle-check text-green-500 text-xl mb-1"></i>
+                                <div class="text-sm font-bold">Sim, estou disponível.</div>
+                            </div>
+                            <div onclick="toggleCoreDarkFryers(false)" id="opt-df-nao" class="border border-wow-border bg-wow-dark p-4 rounded-xl text-center cursor-pointer hover:border-wow-purple transition duration-200">
+                                <i class="fa-solid fa-circle-xmark text-red-500 text-xl mb-1"></i>
+                                <div class="text-sm font-bold">Não, mudei de Idea.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="dfCharContainer" class="space-y-2 hidden border-l-2 border-wow-gold pl-4 transition-all duration-300">
+                        <label class="block text-sm font-semibold tracking-wide text-wow-gold">Nick do personagem para o Core DARK FRYERS: *</label>
+                        <input type="text" id="dfChar" class="w-full bg-wow-dark border border-wow-border rounded-lg px-4 py-3 text-white purple-glow-focus transition duration-200" placeholder="Insira o Nick">
+                    </div>
+                </div>
+
+                <!-- PASSO 5: Core Mítico Old Pan (Condicional) -->
+                <div id="step5" class="step-container space-y-6 hidden">
+                    <div class="text-left mb-6">
+                        <h3 class="font-cinzel text-xl font-bold text-wow-gold tracking-wide">Core Mítico Old Pan</h3>
+                        <p class="text-xs text-gray-400">Quarta e Sexta-feira, das 22:00 às 00:00.</p>
+                    </div>
+
+                    <div class="bg-wow-dark/50 border border-wow-border p-4 rounded-lg">
+                        <p class="text-xs leading-relaxed text-gray-300">
+                            <i class="fa-solid fa-circle-info text-wow-gold mr-2"></i>
+                            Core focado em fim de noite. Permitido alts desde que possuam o nível de equipamento mínimo.
+                        </p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="block text-sm font-semibold tracking-wide text-gray-300">Confirmar a sua participação no Core Old Pan?</label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div onclick="toggleCoreOldPan(true)" id="opt-op-sim" class="border border-wow-border bg-wow-dark p-4 rounded-xl text-center cursor-pointer hover:border-wow-purple transition duration-200">
+                                <i class="fa-solid fa-circle-check text-green-500 text-xl mb-1"></i>
+                                <div class="text-sm font-bold">Sim, quero participar.</div>
+                            </div>
+                            <div onclick="toggleCoreOldPan(false)" id="opt-op-nao" class="border border-wow-border bg-wow-dark p-4 rounded-xl text-center cursor-pointer hover:border-wow-purple transition duration-200">
+                                <i class="fa-solid fa-circle-xmark text-red-500 text-xl mb-1"></i>
+                                <div class="text-sm font-bold">Não, mudei de Idea. </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="opCharContainer" class="space-y-2 hidden border-l-2 border-wow-gold pl-4 transition-all duration-300">
+                        <label class="block text-sm font-semibold tracking-wide text-wow-gold">Qual o nick do personagem para o Core Old Pan? *</label>
+                        <input type="text" id="opChar" class="w-full bg-wow-dark border border-wow-border rounded-lg px-4 py-3 text-white purple-glow-focus transition duration-200" placeholder="Insira o Nick">
+                    </div>
+                </div>
+
+                <!-- Botões de Navegação -->
+                <div id="navigationButtons" class="flex justify-between items-center pt-4 border-t border-wow-border/50">
+                    <button type="button" id="prevBtn" onclick="prevStep()" class="bg-wow-border hover:bg-gray-800 text-gray-300 font-bold px-6 py-2.5 rounded-lg transition duration-200">
+                        Voltar
+                    </button>
+                    <button type="button" id="nextBtn" onclick="nextStep()" class="bg-wow-purple hover:bg-wow-purpleLight text-white font-bold px-8 py-2.5 rounded-lg transition duration-200 shadow-[0_0_15px_rgba(139,92,246,0.3)]">
+                        Avançar <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                    <button type="submit" id="submitBtn" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-8 py-2.5 rounded-lg transition duration-200 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                        Enviar Cadastro <i class="fa-solid fa-circle-check ml-1"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ================= TELA DE SUCESSO & EXPORT DISCORD ================= -->
+        <div id="successSection" class="hidden bg-wow-card border border-wow-border rounded-xl p-6 md:p-8 purple-glow text-center space-y-6">
+            <div class="w-20 h-20 bg-emerald-500/10 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto text-emerald-500 text-4xl">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h2 class="font-cinzel text-3xl font-bold text-wow-gold tracking-wide">Cadastro Concluído!</h2>
+            <p class="text-gray-300 max-w-md mx-auto">As suas preferências de core foram registadas com sucesso no banco de dados local.</p>
+            
+            <div class="border border-wow-border rounded-xl bg-wow-dark p-4 text-left max-w-lg mx-auto space-y-4">
+                <div class="flex justify-between items-center pb-2 border-b border-wow-border/50">
+                    <span class="text-xs font-bold uppercase tracking-wider text-wow-gold"><i class="fa-brands fa-discord mr-1 text-indigo-400"></i> Copiar para o Discord</span>
+                    <button onclick="copyDiscordFormat()" class="text-xs bg-wow-border text-white px-2.5 py-1.5 rounded hover:bg-wow-purple hover:text-white transition font-semibold">
+                        Copiar <i class="fa-solid fa-copy ml-1"></i>
+                    </button>
+                </div>
+                <pre id="discordTemplate" class="text-xs font-mono text-gray-300 whitespace-pre-wrap break-all bg-black/30 p-2.5 rounded"></pre>
+            </div>
+
+            <div class="pt-4">
+                <button onclick="restartForm()" class="text-sm text-wow-gold hover:underline">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Realizar outro cadastro
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= PAINEL DO ADMINISTRADOR ================= -->
+        <div id="adminSection" class="hidden bg-wow-card border border-wow-border rounded-xl p-6 purple-glow space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-wow-border/50 pb-4 gap-4">
+                <div>
+                    <h2 class="font-cinzel text-2xl font-bold text-wow-gold tracking-wide">Painel de Respostas da Guilda</h2>
+                    <p class="text-xs text-gray-400">Gerenciamento de dados e cadastros dos cores.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportCSV()" class="bg-wow-border hover:bg-gray-800 text-xs text-white px-3 py-1.5 rounded transition">
+                        <i class="fa-solid fa-file-csv mr-1"></i> Exportar Excel (CSV)
+                    </button>
+                    <button onclick="clearDatabase()" class="bg-red-950 hover:bg-red-900 text-xs text-red-300 border border-red-900 px-3 py-1.5 rounded transition">
+                        <i class="fa-solid fa-trash mr-1"></i> Limpar Tudo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtros Rápidos -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="space-y-1">
+                    <label class="text-xs text-gray-400">Filtro de Função</label>
+                    <select id="filterRole" onchange="filterAdminTable()" class="w-full bg-wow-dark border border-wow-border rounded p-2 text-sm text-gray-200">
+                        <option value="">Todas</option>
+                        <option value="TANK">TANK</option>
+                        <option value="HEALER">HEALER</option>
+                        <option value="DPS">DPS</option>
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs text-gray-400">Core Heroico</label>
+                    <select id="filterHeroic" onchange="filterAdminTable()" class="w-full bg-wow-dark border border-wow-border rounded p-2 text-sm text-gray-200">
+                        <option value="">Qualquer</option>
+                        <option value="Sim">Sim</option>
+                        <option value="Não">Não</option>
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs text-gray-400">Core Dark Fryers</label>
+                    <select id="filterDF" onchange="filterAdminTable()" class="w-full bg-wow-dark border border-wow-border rounded p-2 text-sm text-gray-200">
+                        <option value="">Qualquer</option>
+                        <option value="Sim">Sim</option>
+                        <option value="Não">Não</option>
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs text-gray-400">Core Old Pan</label>
+                    <select id="filterOP" onchange="filterAdminTable()" class="w-full bg-wow-dark border border-wow-border rounded p-2 text-sm text-gray-200">
+                        <option value="">Qualquer</option>
+                        <option value="Sim">Sim</option>
+                        <option value="Não">Não</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tabela de Inscrições -->
+            <div class="overflow-x-auto border border-wow-border rounded-lg bg-wow-dark">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-wow-border/40 text-wow-gold uppercase tracking-wider text-xs">
+                            <th class="p-3 border-b border-wow-border">Jogador (Main)</th>
+                            <th class="p-3 border-b border-wow-border">Classe / Spec</th>
+                            <th class="p-3 border-b border-wow-border text-center">Heroico (Qua)</th>
+                            <th class="p-3 border-b border-wow-border text-center">Dark Fryers (Ter/Qui)</th>
+                            <th class="p-3 border-b border-wow-border text-center">Old Pan (Qua/Sex)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody" class="divide-y divide-wow-border/55">
+                        <!-- Gerado de forma dinâmica -->
+                    </tbody>
+                </table>
+                <div id="noDataAlert" class="p-8 text-center text-gray-500 hidden">
+                    Nenhum jogador se cadastrou ainda neste dispositivo.
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Inicia o formulário a partir da tela de boas-vindas
+        function startRegistration() {
+            document.getElementById('welcomeSection').classList.add('hidden');
+            document.getElementById('formSection').classList.remove('hidden');
+        }
+
+        // Sequência ativa de passos (Inicia com Passo 1)
+        let activeStepsSequence = [1, 2];
+        let currentStepIndex = 0;
+        
+        let formData = {
+            mainNick: '',
+            role: '',
+            className: '',
+            classColor: '',
+            classSpec: '',
+            // Preferências dos Cores
+            wantsHeroico: false,
+            wantsDarkFryers: false,
+            wantsOldPan: false,
+            // Confirmações detalhadas de cada etapa
+            coreQuarta: null, 
+            quartaChar: '',
+            coreDarkFryers: null, 
+            dfChar: '',
+            coreOldPan: null, 
+            opChar: ''
+        };
+
+        // Sistema Customizado de Toast/Notificações
+        function showToast(message, type = 'error') {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            
+            if (type === 'warning' || type === 'error') {
+                toast.className = "fixed top-5 right-5 z-50 transform translate-y-0 opacity-100 transition-all duration-300 bg-red-950 border border-red-700 text-red-200 px-5 py-3 rounded-xl shadow-2xl flex items-center gap-2";
+            } else {
+                toast.className = "fixed top-5 right-5 z-50 transform translate-y-0 opacity-100 transition-all duration-300 bg-emerald-950 border border-emerald-700 text-emerald-200 px-5 py-3 rounded-xl shadow-2xl flex items-center gap-2";
+            }
+            
+            setTimeout(() => {
+                toast.className = "fixed top-5 right-5 z-50 transform translate-y-[-100px] opacity-0 transition-all duration-300";
+            }, 4000);
+        }
+
+        // Sistema Customizado de Confirmação (Substituto do confirm)
+        let confirmActionCallback = null;
+        function showConfirmModal(callback) {
+            confirmActionCallback = callback;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+        function closeConfirmModal(confirmed) {
+            document.getElementById('confirmModal').classList.add('hidden');
+            if (confirmed && confirmActionCallback) {
+                confirmActionCallback();
+            }
+            confirmActionCallback = null;
+        }
+
+        // Dados fictícios iniciais para popular o painel admin caso esteja vazio
+        function seedInitialData() {
+            if (!localStorage.getItem('guildCoreRegistrations')) {
+                const dummy = [
+                    { mainNick: 'Thallgrun', role: 'TANK', className: 'Guerreiro', classColor: 'color-warrior', classSpec: 'Proteção', wantsHeroico: true, coreQuarta: true, quartaChar: 'Thallgrun', wantsDarkFryers: true, coreDarkFryers: true, dfChar: 'Thallgrun', wantsOldPan: false, coreOldPan: null, opChar: '' },
+                    { mainNick: 'Sylvanasl', role: 'DPS', className: 'Caçador', classColor: 'color-hunter', classSpec: 'Feras', wantsHeroico: false, coreQuarta: null, quartaChar: '', wantsDarkFryers: true, coreDarkFryers: true, dfChar: 'Sylvanasl', wantsOldPan: true, coreOldPan: true, opChar: 'SylvAlt' },
+                    { mainNick: 'Anduini', role: 'HEALER', className: 'Sacerdote', classColor: 'color-priest', classSpec: 'Sagrado', wantsHeroico: true, coreQuarta: true, quartaChar: 'Anduini', wantsDarkFryers: false, coreDarkFryers: null, dfChar: '', wantsOldPan: true, coreOldPan: true, opChar: 'Healbot' }
+                ];
+                localStorage.setItem('guildCoreRegistrations', JSON.stringify(dummy));
+            }
+        }
+        seedInitialData();
+
+        // Controla visual da Classe Selecionada
+        function selectClass(className, colorClass) {
+            document.querySelectorAll('.class-btn').forEach(el => {
+                el.classList.remove('border-wow-purple', 'bg-wow-accent/20', 'ring-1', 'ring-wow-purple');
+            });
+            event.currentTarget.classList.add('border-wow-purple', 'bg-wow-accent/20', 'ring-1', 'ring-wow-purple');
+            document.getElementById('selectedClass').value = className;
+            formData.className = className;
+            formData.classColor = colorClass;
+        }
+
+        // Gerenciador de Passos Dinâmicos
+        function updateProgress() {
+            const currentStep = activeStepsSequence[currentStepIndex];
+            const pct = (currentStepIndex / (activeStepsSequence.length - 1)) * 100;
+            
+            document.getElementById('progressBar').style.width = `${pct}%`;
+            document.getElementById('stepPercent').innerText = `${Math.round(pct)}%`;
+            
+            let label = '';
+            switch(currentStep) {
+                case 1: label = `Etapa ${currentStepIndex + 1} de ${activeStepsSequence.length}: Seleção de Cores de Interesse`; break;
+                case 2: label = `Etapa ${currentStepIndex + 1} de ${activeStepsSequence.length}: Informações do Personagem`; break;
+                case 3: label = `Etapa ${currentStepIndex + 1} de ${activeStepsSequence.length}: Core Heroico (Quarta)`; break;
+                case 4: label = `Etapa ${currentStepIndex + 1} de ${activeStepsSequence.length}: Core Mítico DARK FRYERS`; break;
+                case 5: label = `Etapa ${currentStepIndex + 1} de ${activeStepsSequence.length}: Core Mítico Old Pan`; break;
+            }
+            document.getElementById('stepIndicator').innerText = label;
+
+            // Esconde todas as seções de etapas
+            document.querySelectorAll('.step-container').forEach(el => el.classList.add('hidden'));
+            // Mostra apenas a etapa atual da sequência ativa
+            document.getElementById(`step${currentStep}`).classList.remove('hidden');
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (currentStepIndex === 0) {
+                prevBtn.classList.add('invisible');
+            } else {
+                prevBtn.classList.remove('invisible');
+            }
+
+            if (currentStepIndex === activeStepsSequence.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        // Lógica de avanço das etapas com validação
+        function nextStep() {
+            const currentStep = activeStepsSequence[currentStepIndex];
+
+            // Validação do Passo 1: Seleção dos Cores de Interesse
+            if (currentStep === 1) {
+                formData.wantsHeroico = document.getElementById('check-heroico').checked;
+                formData.wantsDarkFryers = document.getElementById('check-darkfryers').checked;
+                formData.wantsOldPan = document.getElementById('check-oldpan').checked;
+
+                if (!formData.wantsHeroico && !formData.wantsDarkFryers && !formData.wantsOldPan) {
+                    showToast('Selecione pelo menos um Core de interesse para prosseguir!', 'warning');
+                    return;
+                }
+
+                // Reconstrói dinamicamente os passos seguintes
+                activeStepsSequence = [1, 2];
+                if (formData.wantsHeroico) activeStepsSequence.push(3);
+                if (formData.wantsDarkFryers) activeStepsSequence.push(4);
+                if (formData.wantsOldPan) activeStepsSequence.push(5);
+            }
+
+            // Validação do Passo 2: Dados básicos do personagem
+            if (currentStep === 2) {
+                const nick = document.getElementById('mainNick').value.trim();
+                const spec = document.getElementById('classSpec').value.trim();
+                const role = document.getElementById('selectedRole').value;
+                const clazz = document.getElementById('selectedClass').value;
+
+                if (!nick || !spec || !role || !clazz) {
+                    showToast('Por favor, introduza todos os campos obrigatórios do personagem.', 'warning');
+                    return;
+                }
+
+                // Guarda informações básicas
+                formData.mainNick = nick;
+                formData.classSpec = spec;
+                formData.role = role;
+            }
+
+            // Validação das etapas subsequentes
+            if (currentStep === 3) {
+                if (formData.coreQuarta === null) {
+                    showToast('Por favor, responda se tem interesse no Core Heroico de Quarta-feira.', 'warning');
+                    return;
+                }
+                if (formData.coreQuarta === true) {
+                    const altName = document.getElementById('quartaChar').value.trim();
+                    if (!altName) {
+                        showToast('Insira o nick do personagem para o Core Heroico.', 'warning');
+                        return;
+                    }
+                    formData.quartaChar = altName;
+                }
+            }
+
+            if (currentStep === 4) {
+                if (formData.coreDarkFryers === null) {
+                    showToast('Por favor, responda sobre a sua disponibilidade para o Core DARK FRYERS.', 'warning');
+                    return;
+                }
+                if (formData.coreDarkFryers === true) {
+                    const altName = document.getElementById('dfChar').value.trim();
+                    if (!altName) {
+                        showToast('Insira o nick do personagem para o Core DARK FRYERS.', 'warning');
+                        return;
+                    }
+                    formData.dfChar = altName;
+                }
+            }
+
+            if (currentStepIndex < activeStepsSequence.length - 1) {
+                currentStepIndex++;
+                updateProgress();
+            }
+        }
+
+        function prevStep() {
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                updateProgress();
+            }
+        }
+
+        function selectRole(role) {
+            document.querySelectorAll('.role-card').forEach(el => {
+                el.classList.remove('border-wow-purple', 'bg-wow-accent/20', 'ring-1', 'ring-wow-purple');
+            });
+            document.getElementById(`role-${role}`).classList.add('border-wow-purple', 'bg-wow-accent/20', 'ring-1', 'ring-wow-purple');
+            document.getElementById('selectedRole').value = role;
+            formData.role = role;
+        }
+
+        // Toggles para as opções de resposta curta específicas
+        function toggleCoreQuarta(hasInterest) {
+            formData.coreQuarta = hasInterest;
+            const elementSim = document.getElementById('opt-quarta-sim');
+            const elementNao = document.getElementById('opt-quarta-nao');
+            const charContainer = document.getElementById('quartaCharContainer');
+
+            if (hasInterest) {
+                elementSim.classList.add('border-wow-purple', 'bg-green-500/10', 'ring-1', 'ring-wow-purple');
+                elementNao.classList.remove('border-wow-purple', 'bg-red-500/10', 'ring-1', 'ring-wow-purple');
+                charContainer.classList.remove('hidden');
+                document.getElementById('quartaChar').required = true;
+            } else {
+                elementSim.classList.remove('border-wow-purple', 'bg-green-500/10', 'ring-1', 'ring-wow-purple');
+                elementNao.classList.add('border-wow-purple', 'bg-red-500/10', 'ring-1', 'ring-wow-purple');
+                charContainer.classList.add('hidden');
+                document.getElementById('quartaChar').required = false;
+            }
+        }
+
+        function toggleCoreDarkFryers(available) {
+            formData.coreDarkFryers = available;
+            const elementSim = document.getElementById('opt-df-sim');
+            const elementNao = document.getElementById('opt-df-nao');
+            const charContainer = document.getElementById('dfCharContainer');
+
+            if (available) {
+                elementSim.classList.add('border-wow-purple', 'bg-green-500/10', 'ring-1', 'ring-wow-purple');
+                elementNao.classList.remove('border-wow-purple', 'bg-red-500/10', 'ring-1', 'ring-wow-purple');
+                charContainer.classList.remove('hidden');
+                document.getElementById('dfChar').required = true;
+            } else {
+                elementSim.classList.remove('border-wow-purple', 'bg-green-500/10', 'ring-1', 'ring-wow-purple');
+                elementNao.classList.add('border-wow-purple', 'bg-red-500/10', 'ring-1', 'ring-wow-purple');
+                charContainer.classList.add('hidden');
+                document.getElementById('dfChar').required = false;
+            }
+        }
+
+        function toggleCoreOldPan(hasInterest) {
+            formData.coreOldPan = hasInterest;
+            const elementSim = document.getElementById('opt-op-sim');
+            const elementNao = document.getElementById('opt-op-nao');
+            const charContainer = document.getElementById('opCharContainer');
+
+            if (hasInterest) {
+                elementSim.classList.add('border-wow-purple', 'bg-green-500/10', 'ring-1', 'ring-wow-purple');
+                elementNao.classList.remove('border-wow-purple', 'bg-red-500/10', 'ring-1', 'ring-wow-purple');
+                charContainer.classList.remove('hidden');
+                document.getElementById('opChar').required = true;
+            } else {
+                elementSim.classList.remove('border-wow-purple', 'bg-green-500/10', 'ring-1', 'ring-wow-purple');
+                elementNao.classList.add('border-wow-purple', 'bg-red-500/10', 'ring-1', 'ring-wow-purple');
+                charContainer.classList.add('hidden');
+                document.getElementById('opChar').required = false;
+            }
+        }
+
+        // Submissão final do formulário
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const currentStep = activeStepsSequence[currentStepIndex];
+            if (currentStep === 5) {
+                if (formData.coreOldPan === null) {
+                    showToast('Por favor, responda se possui interesse no Core Old Pan.', 'warning');
+                    return;
+                }
+                if (formData.coreOldPan === true) {
+                    const altName = document.getElementById('opChar').value.trim();
+                    if (!altName) {
+                        showToast('Insira o nick do personagem para o Core Old Pan.', 'warning');
+                        return;
+                    }
+                    formData.opChar = altName;
+                }
+            }
+
+            let existing = JSON.parse(localStorage.getItem('guildCoreRegistrations')) || [];
+            existing.push(formData);
+            localStorage.setItem('guildCoreRegistrations', JSON.stringify(existing));
+
+            const formattedDiscord = generateDiscordMarkdown(formData);
+            document.getElementById('discordTemplate').innerText = formattedDiscord;
+
+            document.getElementById('formSection').classList.add('hidden');
+            document.getElementById('successSection').classList.remove('hidden');
+            showToast('Cadastro realizado com sucesso!', 'success');
+        }
+
+        function generateDiscordMarkdown(data) {
+            return `**📝 CADASTRO DE DISPONIBILIDADE - CORES DE RAID**
+
+**• Jogador (Main):** \`${data.mainNick}\`
+**• Função (Role):** \`${data.role}\`
+**• Classe / Spec:** \`${data.className} (${data.classSpec})\`
+
+**• Core Heroico (Quarta 20h30 - 22h30):** ${data.coreQuarta ? `✅ Confirmado (\`${data.quartaChar}\`)` : '❌ Sem interesse ou indisponível'}
+**• Core Mítico DARK FRYERS (Ter/Qui 20h - 22h):** ${data.coreDarkFryers ? `✅ Confirmado (\`${data.dfChar}\`)` : '❌ Sem interesse ou indisponível'}
+**• Core Mítico Old Pan (Qua/Sex 22h - 00h):** ${data.coreOldPan ? `✅ Confirmado (\`${data.opChar}\`)` : '❌ Sem interesse ou indisponível'}`;
+        }
+
+        // Cópia compatível com restrições de iFrame (usando execCommand fallback)
+        function copyDiscordFormat() {
+            const content = document.getElementById('discordTemplate').innerText;
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = content;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempTextArea);
+            showToast('Copiado! Agora basta colar no canal do Discord da guilda.', 'success');
+        }
+
+        // Reinicia o formulário limpo
+        function restartForm() {
+            formData = {
+                mainNick: '',
+                role: '',
+                className: '',
+                classColor: '',
+                classSpec: '',
+                wantsHeroico: false,
+                wantsDarkFryers: false,
+                wantsOldPan: false,
+                coreQuarta: null,
+                quartaChar: '',
+                coreDarkFryers: null,
+                dfChar: '',
+                coreOldPan: null,
+                opChar: ''
+            };
+            activeStepsSequence = [1, 2];
+            currentStepIndex = 0;
+            
+            document.getElementById('mainNick').value = '';
+            document.getElementById('classSpec').value = '';
+            document.getElementById('quartaChar').value = '';
+            document.getElementById('dfChar').value = '';
+            document.getElementById('opChar').value = '';
+            document.getElementById('selectedRole').value = '';
+            document.getElementById('selectedClass').value = '';
+            
+            document.getElementById('check-heroico').checked = false;
+            document.getElementById('check-darkfryers').checked = false;
+            document.getElementById('check-oldpan').checked = false;
+
+            document.querySelectorAll('.role-card').forEach(el => el.classList.remove('border-wow-purple', 'bg-wow-accent/20', 'ring-1'));
+            document.querySelectorAll('.class-btn').forEach(el => el.classList.remove('border-wow-purple', 'bg-wow-accent/20', 'ring-1'));
+            
+            toggleCoreQuarta(false);
+            toggleCoreDarkFryers(false);
+            toggleCoreOldPan(false);
+
+            document.getElementById('opt-quarta-sim').classList.remove('border-wow-purple', 'bg-green-500/10', 'ring-1');
+            document.getElementById('opt-quarta-nao').classList.remove('border-wow-purple', 'bg-red-500/10', 'ring-1');
+            document.getElementById('opt-df-sim').classList.remove('border-wow-purple', 'bg-green-500/10', 'ring-1');
+            document.getElementById('opt-df-nao').classList.remove('border-wow-purple', 'bg-red-500/10', 'ring-1');
+            document.getElementById('opt-op-sim').classList.remove('border-wow-purple', 'bg-green-500/10', 'ring-1');
+            document.getElementById('opt-op-nao').classList.remove('border-wow-purple', 'bg-red-500/10', 'ring-1');
+
+            updateProgress();
+
+            document.getElementById('successSection').classList.add('hidden');
+            document.getElementById('formSection').classList.remove('hidden');
+        }
+
+        // --- Nova lógica de Senha ---
+        const ADMIN_PASSWORD = "frigideira"; // Altere para a senha que desejar
+
+        function toggleAdminView() {
+            const adminSect = document.getElementById('adminSection');
+            
+            // Se já estiver logado (mostrando o painel), apenas esconde
+            if (!adminSect.classList.contains('hidden')) {
+                const formSect = document.getElementById('formSection');
+                const successSect = document.getElementById('successSection');
+                
+                adminSect.classList.add('hidden');
+                formSect.classList.remove('hidden');
+                document.getElementById('adminBtn').innerHTML = '<i class="fa-solid fa-lock mr-1.5"></i> Painel Admin';
+                return;
+            }
+
+            // Se não, pede senha
+            document.getElementById('adminPasswordModal').classList.remove('hidden');
+            document.getElementById('adminPasswordInput').focus();
+        }
+
+        function closePasswordModal() {
+            document.getElementById('adminPasswordModal').classList.add('hidden');
+            document.getElementById('adminPasswordInput').value = '';
+        }
+
+        function checkAdminPassword() {
+            const input = document.getElementById('adminPasswordInput').value;
+            if (input === ADMIN_PASSWORD) {
+                closePasswordModal();
+                showAdminDashboard();
+            } else {
+                showToast('Senha incorreta, tente novamente!', 'error');
+            }
+        }
+
+        function showAdminDashboard() {
+            const formSect = document.getElementById('formSection');
+            const successSect = document.getElementById('successSection');
+            const adminSect = document.getElementById('adminSection');
+            const btn = document.getElementById('adminBtn');
+
+            formSect.classList.add('hidden');
+            successSect.classList.add('hidden');
+            adminSect.classList.remove('hidden');
+            btn.innerHTML = '<i class="fa-solid fa-file-invoice mr-1.5"></i> Formulário';
+            loadAdminTable();
+        }
+
+        // Carrega tabela de administração de respostas
+        function loadAdminTable() {
+            const data = JSON.parse(localStorage.getItem('guildCoreRegistrations')) || [];
+            const tbody = document.getElementById('adminTableBody');
+            const noDataAlert = document.getElementById('noDataAlert');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                noDataAlert.classList.remove('hidden');
+                return;
+            }
+            noDataAlert.classList.add('hidden');
+
+            data.forEach((player) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-wow-border/20 transition";
+
+                let roleIcon = '';
+                if (player.role === 'TANK') roleIcon = '<i class="fa-solid fa-shield text-blue-400 mr-2"></i>';
+                else if (player.role === 'HEALER') roleIcon = '<i class="fa-solid fa-heart-pulse text-green-400 mr-2"></i>';
+                else roleIcon = '<i class="fa-solid fa-wand-sparkles text-red-400 mr-2"></i>';
+
+                const classLabelColor = player.classColor || 'text-white';
+
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-white border-b border-wow-border/50">${player.mainNick}</td>
+                    <td class="p-3 border-b border-wow-border/50">
+                        <div class="flex flex-col">
+                            <span class="font-bold text-xs ${classLabelColor}">${player.className || 'N/A'}</span>
+                            <span class="text-[11px] text-gray-400">${roleIcon} ${player.role} - ${player.classSpec}</span>
+                        </div>
+                    </td>
+                    <td class="p-3 text-center border-b border-wow-border/50">
+                        ${player.coreQuarta ? `<span class="bg-emerald-950/80 border border-emerald-800 text-emerald-400 text-xs font-semibold px-2.5 py-1 rounded-full">Sim (${player.quartaChar})</span>` : '<span class="bg-gray-900 border border-gray-800 text-gray-500 text-xs px-2.5 py-1 rounded-full">Não</span>'}
+                    </td>
+                    <td class="p-3 text-center border-b border-wow-border/50">
+                        ${player.coreDarkFryers ? `<span class="bg-emerald-950/80 border border-emerald-800 text-emerald-400 text-xs font-semibold px-2.5 py-1 rounded-full">Sim (${player.dfChar})</span>` : '<span class="bg-gray-900 border border-gray-800 text-gray-500 text-xs px-2.5 py-1 rounded-full">Não</span>'}
+                    </td>
+                    <td class="p-3 text-center border-b border-wow-border/50">
+                        ${player.coreOldPan ? `<span class="bg-emerald-950/80 border border-emerald-800 text-emerald-400 text-xs font-semibold px-2.5 py-1 rounded-full">Sim (${player.opChar})</span>` : '<span class="bg-gray-900 border border-gray-800 text-gray-500 text-xs px-2.5 py-1 rounded-full">Não</span>'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Filtra dinamicamente as respostas na administração
+        function filterAdminTable() {
+            const roleVal = document.getElementById('filterRole').value;
+            const heroicVal = document.getElementById('filterHeroic').value;
+            const dfVal = document.getElementById('filterDF').value;
+            const opVal = document.getElementById('filterOP').value;
+
+            const data = JSON.parse(localStorage.getItem('guildCoreRegistrations')) || [];
+            const tbody = document.getElementById('adminTableBody');
+            tbody.innerHTML = '';
+
+            const filtered = data.filter(item => {
+                const matchRole = !roleVal || item.role === roleVal;
+                const matchHeroic = !heroicVal || (heroicVal === 'Sim' ? item.coreQuarta : !item.coreQuarta);
+                const matchDF = !dfVal || (dfVal === 'Sim' ? item.coreDarkFryers : !item.coreDarkFryers);
+                const matchOP = !opVal || (opVal === 'Sim' ? item.coreOldPan : !item.coreOldPan);
+                return matchRole && matchHeroic && matchDF && matchOP;
+            });
+
+            if (filtered.length === 0) {
+                document.getElementById('noDataAlert').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('noDataAlert').classList.add('hidden');
+
+            filtered.forEach(player => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-wow-border/20 transition";
+                let roleIcon = '';
+                if (player.role === 'TANK') roleIcon = '<i class="fa-solid fa-shield text-blue-400 mr-2"></i>';
+                else if (player.role === 'HEALER') roleIcon = '<i class="fa-solid fa-heart-pulse text-green-400 mr-2"></i>';
+                else roleIcon = '<i class="fa-solid fa-wand-sparkles text-red-400 mr-2"></i>';
+
+                const classLabelColor = player.classColor || 'text-white';
+
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-white border-b border-wow-border/50">${player.mainNick}</td>
+                    <td class="p-3 border-b border-wow-border/50">
+                        <div class="flex flex-col">
+                            <span class="font-bold text-xs ${classLabelColor}">${player.className}</span>
+                            <span class="text-[11px] text-gray-400">${roleIcon} ${player.role} - ${player.classSpec}</span>
+                        </div>
+                    </td>
+                    <td class="p-3 text-center border-b border-wow-border/50">
+                        ${player.coreQuarta ? `<span class="bg-emerald-950/80 border border-emerald-800 text-emerald-400 text-xs font-semibold px-2.5 py-1 rounded-full">Sim (${player.quartaChar})</span>` : '<span class="bg-gray-900 border border-gray-800 text-gray-500 text-xs px-2.5 py-1 rounded-full">Não</span>'}
+                    </td>
+                    <td class="p-3 text-center border-b border-wow-border/50">
+                        ${player.coreDarkFryers ? `<span class="bg-emerald-950/80 border border-emerald-800 text-emerald-400 text-xs font-semibold px-2.5 py-1 rounded-full">Sim (${player.dfChar})</span>` : '<span class="bg-gray-900 border border-gray-800 text-gray-500 text-xs px-2.5 py-1 rounded-full">Não</span>'}
+                    </td>
+                    <td class="p-3 text-center border-b border-wow-border/50">
+                        ${player.coreOldPan ? `<span class="bg-emerald-950/80 border border-emerald-800 text-emerald-400 text-xs font-semibold px-2.5 py-1 rounded-full">Sim (${player.opChar})</span>` : '<span class="bg-gray-900 border border-gray-800 text-gray-500 text-xs px-2.5 py-1 rounded-full">Não</span>'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportCSV() {
+            const data = JSON.parse(localStorage.getItem('guildCoreRegistrations')) || [];
+            if (data.length === 0) {
+                showToast('Não existem dados para exportar.', 'warning');
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Nick (Main),Funcao (Role),Classe,Especializacao,Core Heroica Quarta,Char Heroica,Core Dark Fryers,Char Dark Fryers,Core Old Pan,Char Old Pan\n";
+
+            data.forEach(item => {
+                let row = `"${item.mainNick}","${item.role}","${item.className}","${item.classSpec}","${item.coreQuarta ? 'Sim' : 'Não'}","${item.quartaChar}","${item.coreDarkFryers ? 'Sim' : 'Não'}","${item.dfChar}","${item.coreOldPan ? 'Sim' : 'Não'}","${item.opChar}"`;
+                csvContent += row + "\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "cadastro_cores_guilda.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Arquivo CSV exportado!', 'success');
+        }
+
+        // Exclui com modal de confirmação premium customizado
+        function clearDatabase() {
+            showConfirmModal(() => {
+                localStorage.setItem('guildCoreRegistrations', JSON.stringify([]));
+                loadAdminTable();
+                showToast('Banco de dados local limpo com sucesso!', 'success');
+            });
+        }
+
+        // Inicialização primária da tela
+        updateProgress();
+    </script>
+</body>
+</html>
